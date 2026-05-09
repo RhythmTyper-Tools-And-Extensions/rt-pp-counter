@@ -9,6 +9,7 @@ const cache = {
     baseDifficulty: null,
     lastTime: null,
     lastTimeChanged: 0,
+    chart: null,
 }
 
 const modState = { mod: null }
@@ -32,19 +33,21 @@ async function fetchDifficulty(beatmapId, diffId) {
     return await res.json()
 }
 
-function normalizeChart(chart) {
+function normalizeChartWithMod(chart, mod) {
+    const rate = mod === "DT" ? 1.5 : mod === "HT" ? 0.75 : 1.0
+
     const notes = (chart.notes || []).map(n => {
         if (n.type === "tap") {
-            return { key: n.key, startTime: (n.time ?? n.startTime) / 1000, type: "tap" }
+            return { key: n.key, startTime: (n.time ?? n.startTime) / 1000 / rate, type: "tap" }
         } else if (n.type === "hold") {
-            return { key: n.key, startTime: n.startTime / 1000, endTime: n.endTime / 1000, type: "hold" }
+            return { key: n.key, startTime: n.startTime / 1000 / rate, endTime: n.endTime / 1000 / rate, type: "hold" }
         }
         return null
     }).filter(Boolean)
 
     const typingSections = (chart.typingSections || []).map(ts => ({
-        startTime: ts.startTime / 1000,
-        endTime: ts.endTime / 1000,
+        startTime: ts.startTime / 1000 / rate,
+        endTime: ts.endTime / 1000 / rate,
         text: ts.text,
     }))
 
@@ -78,7 +81,8 @@ async function onNewMap(beatmapId) {
     if (!chart) return
 
     window.postMessage({ type: "PP_STATUS", status: "calculating..." }, "*")
-    cache.scoreData = normalizeChart(chart)
+    cache.chart = chart
+    cache.scoreData = normalizeChartWithMod(chart, modState.mod)
     cache.baseDifficulty = calculate({
         ...cache.scoreData,
         accuracy: 100,
@@ -442,6 +446,7 @@ setInterval(() => {
             cache.beatmapId = null
             cache.scoreData = null
             cache.baseDifficulty = null
+            cache.chart = null
             cache.lastTime = null
             cache.lastTimeChanged = 0
             window.postMessage({ type: "PP_STATUS", status: "waiting..." }, "*")
@@ -456,7 +461,8 @@ setInterval(() => {
 window.addEventListener("message", e => {
     if (e.data?.type === "SET_MOD") {
         modState.mod = e.data.mod
-        if (cache.scoreData) {
+        if (cache.chart) {
+            cache.scoreData = normalizeChartWithMod(cache.chart, modState.mod)
             cache.baseDifficulty = calculate({
                 ...cache.scoreData,
                 accuracy: 100,
