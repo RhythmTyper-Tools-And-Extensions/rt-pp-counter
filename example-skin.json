@@ -1,0 +1,11 @@
+{
+    "name": "Neon Pink",
+    "fontFamily": "'Courier New', monospace",
+    "fontSize": "13px",
+    "background": "rgba(20,0,30,0.85)",
+    "border": "1px solid #ff00ff",
+    "borderRadius": "4px",
+    "padding": "6px 10px",
+    "statusColor": "#cc00cc",
+    "ppColor": "#ff00ff"
+}

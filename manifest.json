@@ -1,0 +1,19 @@
+{
+    "manifest_version": 3,
+    "name": "RT PP Counter",
+    "version": "1.0",
+    "permissions": ["storage", "scripting"],
+    "host_permissions": ["*://rhythmtyper.net/*"],
+    "content_scripts": [{
+        "matches": ["*://rhythmtyper.net/*"],
+        "js": ["content.js"],
+        "run_at": "document_end"
+    }],
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "web_accessible_resources": [{
+        "resources": ["inject.js"],
+        "matches": ["*://rhythmtyper.net/*"]
+    }]
+}
