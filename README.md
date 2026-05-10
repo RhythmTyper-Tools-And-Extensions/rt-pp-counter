@@ -1,6 +1,6 @@
 # RT PP Counter
 
-A Chrome extension that shows a live PP counter while playing [RhythmTyper](https://rhythmtyper.com).
+A Chrome extension that shows a live PP counter while playing [RhythmTyper](https://rhythmtyper.net).
 
 ## Features
 
